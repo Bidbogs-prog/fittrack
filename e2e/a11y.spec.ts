@@ -9,6 +9,12 @@ import { expect, test } from "@playwright/test";
  */
 const PAGES = ["/", "/login", "/signup", "/privacy"];
 
+// Scan the settled page. The auth pages fade their content in from opacity 0
+// (GSAP <Reveal>), so a scan that starts mid-animation sees half-transparent
+// text and reports a false color-contrast failure. The app shows content
+// instantly for reduced-motion users, so emulate that here.
+test.use({ reducedMotion: "reduce" });
+
 for (const path of PAGES) {
   test(`no serious accessibility violations on ${path}`, async ({ page }, info) => {
     await page.goto(path);
